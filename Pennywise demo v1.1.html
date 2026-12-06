@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pennywise demo v1.1</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8F9FA;--surf:#fff;--tone:#EEF1F6;--ink:#202124;--ink2:#5F6368;--line:#E3E6EA;--blue:#4285F4;--blueT:#E8F0FE;--red:#C5221F;--green:#188038;--yellowT:#FEF3C7;--pip:#FFE08A;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121316;--surf:#1E2023;--tone:#2A2D31;--ink:#E8EAED;--ink2:#9AA0A6;--line:#383B40;--blue:#8AB4F8;--blueT:#26344D;--red:#F28B82;--green:#81C995;--yellowT:#4A3E14;--pip:#E8C660;--on:#202124}}
+:root[data-theme="dark"]{--bg:#121316;--surf:#1E2023;--tone:#2A2D31;--ink:#E8EAED;--ink2:#9AA0A6;--line:#383B40;--blue:#8AB4F8;--blueT:#26344D;--red:#F28B82;--green:#81C995;--yellowT:#4A3E14;--pip:#E8C660;--on:#202124}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Figtree,system-ui,sans-serif;background:var(--tone);color:var(--ink);display:flex;justify-content:center;align-items:center;font-variant-numeric:tabular-nums}
+.app{position:relative;width:100%;max-width:410px;height:100%;max-height:840px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+@media(min-width:520px){.app{border-radius:32px;border:1px solid var(--line)}}
+main{flex:1;overflow-y:auto;padding:20px 18px 150px}
+h1{font-size:24px;font-weight:700}h2{font-size:16px;font-weight:600;margin:22px 0 10px}
+.sub{color:var(--ink2);font-size:13px}
+.card{background:var(--surf);border-radius:20px;padding:16px;margin-bottom:12px}
+.hero{display:flex;gap:12px;align-items:center;background:var(--blueT)}
+.big{font-size:38px;font-weight:700;line-height:1.1}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border:0;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:none;color:inherit;font:inherit;text-align:left}
+.row:last-child{border-bottom:0}
+.row .t{flex:1;min-width:0}.row .t b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glyph{width:40px;height:40px;border-radius:14px;background:var(--tone);display:grid;place-items:center;font-size:18px;flex:none}
+.out{color:var(--red)}.in{color:var(--green)}.amt{font-weight:600}
+.chip{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--tone);font-size:13px;border:1px solid transparent;color:var(--ink);font-family:inherit;cursor:pointer}
+.chip.on{background:var(--blueT);border-color:var(--blue);color:var(--blue)}
+.chip.sm{padding:1px 8px;font-size:11px;cursor:default;color:var(--ink2);margin-left:4px}
+.look{background:var(--yellowT)}
+.btn{border:0;border-radius:999px;padding:10px 18px;font:600 14px Figtree,sans-serif;background:var(--blue);color:var(--on);cursor:pointer}
+.btn.ghost{background:var(--surf);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.link{background:none;border:0;color:var(--blue);font:600 13px Figtree,sans-serif;cursor:pointer;padding:0}
+nav{position:absolute;left:0;right:0;bottom:0;display:flex;background:var(--surf);border-top:1px solid var(--line);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;background:none;color:var(--ink2);font:500 11px Figtree,sans-serif;padding:6px 2px;border-radius:16px;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center}
+nav button span{font-size:19px}nav button.on{color:var(--blue);font-weight:700}
+.fab{position:absolute;right:18px;bottom:84px;width:56px;height:56px;border-radius:18px;border:0;background:var(--blue);color:var(--on);font-size:28px;cursor:pointer;z-index:5}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);display:none;z-index:10}.scrim.show{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow-y:auto;background:var(--surf);border-radius:28px 28px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .25s cubic-bezier(.3,1.2,.5,1);z-index:11}
+.sheet.show{transform:none}
+.bar{height:10px;border-radius:6px;background:var(--tone);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--blue);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 0;text-align:left}th{color:var(--ink2);font-weight:500;font-size:12px}td:nth-child(n+2),th:nth-child(n+2){text-align:right}
+input,select{width:100%;font:inherit;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:12px}
+input.amount{font-size:32px;font-weight:700;border:0;background:none;padding:0}
+.toast{position:absolute;left:18px;right:18px;bottom:88px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}.toast.show{opacity:1}
+.ok{color:var(--green);font-weight:600}
+.seg{display:flex;gap:6px;margin-bottom:14px}.seg .chip{flex:1;text-align:center}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:12px 0 6px}
+.kid{padding-left:20px}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <main id="main"></main>
+  <button class="fab" id="fab" aria-label="Add transaction">+</button>
+  <nav id="nav"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<script>
+const M=100,TODAY=14,DIM=28;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+
+// ---------- Chart of accounts: system accounts + user categories (2 levels) ----------
+const LEDGER={chk:['Checking','asset'],sav:['Savings','asset'],wal:['Cash','asset'],cc:['Credit cards','liab'],eq:['Opening balances','eq']};
+const CATS={};let cseq=0;
+function addCat(id,name,type,parent,icon,limit,sys){CATS[id]={id,name,type,parent,icon,limit:limit||0,arch:false,sys:!!sys}}
+[['food','Food & Drink','exp',null,'🍽️'],['gro','Groceries','exp','food','🛒',1200],['din','Dining','exp','food','🍜',500],['cof','Coffee','exp','food','☕',150],
+['tra','Transport','exp',null,'🚇',400],['hou','Housing','exp',null,'🏠'],['rent','Rent','exp','hou','🏠'],['bil','Bills','exp',null,'🧾'],['sub','Subscriptions','exp','bil','🔁',300],
+['shp','Shopping','exp',null,'🛍️'],['clo','Clothes','exp','shp','👕'],['fun','Fun','exp',null,'🎟️',500],['oth','Other','exp',null,'📦',0,1],
+['sal','Salary','inc',null,'💼'],['fre','Freelance','inc',null,'🎨']].forEach(c=>addCat(...c));
+const T=a=>LEDGER[a]?LEDGER[a][1]:CATS[a].type, N=a=>LEDGER[a]?LEDGER[a][0]:CATS[a].name;
+const NORMAL={asset:'D',exp:'D',liab:'C',inc:'C',eq:'C'};
+const isLeaf=c=>!Object.values(CATS).some(x=>x.parent===c.id);
+const leaves=t=>Object.values(CATS).filter(c=>c.type===t&&!c.arch&&isLeaf(c));
+
+// ---------- Instruments: which bank / card / pocket ----------
+const INS={dbs:{inst:'DBS',name:'DBS Savings',kind:'bank',l4:'4821',acc:'chk',sync:'12 min ago',g:'🏦'},
+visa:{inst:'Visa',name:'Visa Card',kind:'card',l4:'3390',acc:'cc',sync:'12 min ago',g:'💳'},
+amex:{inst:'Amex',name:'Amex Card',kind:'card',l4:'1005',acc:'cc',sync:'2 h ago',g:'💳'},
+gxs:{inst:'GXS',name:'GXS Savings',kind:'bank',l4:'7710',acc:'sav',sync:'12 min ago',g:'🏦'},
+cash:{inst:'Cash',name:'Cash wallet',kind:'manual',l4:'',acc:'wal',sync:'',g:'👛'}};
+const lab=i=>INS[i].kind==='manual'?INS[i].name:`${INS[i].inst} ••${INS[i].l4}`;
+
+// ---------- Ledger ----------
+let E=[],seq=0,rules={};
+function post(desc,m,day,lines,o={}){
+  const d=lines.filter(l=>l[1]==='D').reduce((s,l)=>s+l[2],0),c=lines.filter(l=>l[1]==='C').reduce((s,l)=>s+l[2],0);
+  if(d!==c||lines.length<2)throw new Error('Entry does not balance'); // Invariant I1
+  const e={id:++seq,desc,m,day,lines,src:o.src||'bank',conf:o.conf??1,status:'posted',kind:o.kind||'normal',link:o.link||null};E.push(e);return e;
+}
+const bal=a=>E.reduce((s,e)=>s+e.lines.filter(l=>l[0]===a).reduce((t,l)=>t+(l[1]===NORMAL[T(a)]?l[2]:-l[2]),0),0); // I4: always computed
+const balI=i=>E.reduce((s,e)=>s+e.lines.filter(l=>l[3]===i).reduce((t,l)=>t+(l[1]===NORMAL[T(l[0])]?l[2]:-l[2]),0),0);
+const yen=n=>'¥'+(Math.abs(n)/M).toLocaleString('en',{maximumFractionDigits:2});
+const live=()=>E.filter(e=>e.status==='posted'&&e.kind==='normal');
+const catOf=e=>e.lines.find(l=>T(l[0])==='exp'||T(l[0])==='inc');
+const kindOf=e=>e.lines.some(l=>T(l[0])==='exp')?'exp':e.lines.some(l=>T(l[0])==='inc')?'inc':'xfer';
+const instLeg=e=>{const k=kindOf(e);return e.lines.find(l=>l[3]&&l[1]===(k==='inc'?'D':'C'))};
+const instOf=e=>instLeg(e)[3];
+const disp=m=>m.replace('SQ *BLUE BOTTLE 4412','Blue Bottle Coffee');
+const used=id=>E.filter(e=>e.status==='posted'&&e.lines.some(l=>l[0]===id)).length;
+
+post('Opening balances','—',0,[['chk','D',18400*M,'dbs'],['sav','D',42000*M,'gxs'],['wal','D',320*M,'cash'],['eq','C',59460*M],['cc','C',1000*M,'visa'],['cc','C',260*M,'amex']],{kind:'opening',src:'manual'});
+const X=(d,m,day,cat,ins,amt,conf,src)=>post(d,m,day,[[cat,'D',amt*M],[INS[ins].acc,'C',amt*M,ins]],{conf,src});
+post('Salary','Acme Studio',1,[['chk','D',12000*M,'dbs'],['sal','C',12000*M]]);
+X('Rent','Sunrise Apartments',1,'rent','dbs',4000);
+X('Groceries','Fresh Mart',3,'gro','visa',286);
+X('Netflix','Netflix',5,'sub','amex',68);
+post('Transfer to savings','Transfer',6,[['sav','D',500*M,'gxs'],['chk','C',500*M,'dbs']]);
+post('Freelance project','Studio Lum',9,[['chk','D',2400*M,'dbs'],['fre','C',2400*M]]);
+X('Coffee','Blue Bottle Coffee',10,'cof','visa',45);
+X('Metro','City Metro',12,'tra','cash',32);
+X('Hotpot dinner','Hotpot Palace',13,'din','visa',380,.6);
+X('Spotify','Spotify',13,'sub','amex',15);
+X('Groceries','Fresh Mart',13,'gro','cash',118);
+X('Coffee','SQ *BLUE BOTTLE 4412',14,'cof','visa',45,.72,'sms');
+X('Ride home','Didi',14,'tra','amex',54,.95);
+const COMMITTED=[['Gym membership','sub',199,20]];
+
+// reversal + replacement; postings are never edited
+function reissue(x,map){
+  post('Reversal of #'+x.id,x.m,TODAY,x.lines.map(l=>[l[0],l[1]==='D'?'C':'D',l[2],l[3]]),{kind:'reversal',link:x.id,src:'manual'});
+  x.status='reversed';return post(x.desc,x.m,x.day,x.lines.map(map),{link:x.id,src:x.src,conf:1});
+}
+function safe(){
+  const ls=Object.values(CATS).filter(c=>c.type==='exp'&&!c.arch&&c.limit>0);
+  const rem=ls.reduce((s,c)=>s+c.limit*M-bal(c.id),0),comm=COMMITTED.reduce((s,c)=>s+c[2]*M,0),left=DIM-TODAY+1;
+  const ts=live().filter(e=>e.day===TODAY&&kindOf(e)==='exp').reduce((s,e)=>s+catOf(e)[2],0);
+  return {rem,comm,left,per:Math.round((rem-comm)/left),ts,free:rem-comm};
+}
+
+// ---------- Pip ----------
+function pip(m='happy',s=64){
+  const mouth={happy:'M24 40 Q32 47 40 40',curious:'M28 43 Q32 40 36 43',calm:'M26 42 Q32 45 38 42'}[m];
+  const brow=m==='curious'?'<path d="M21 23l7 2" stroke="#202124" stroke-width="2" stroke-linecap="round"/>':'';
+  return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40q-4-8 2-10M56 40q4-8-2-10" stroke="#202124" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="32" cy="34" r="22" fill="var(--pip)" stroke="#202124" stroke-width="2"/><circle cx="25" cy="30" r="3" fill="#202124"/><circle cx="39" cy="30" r="3" fill="#202124"/>${brow}<path d="${mouth}" stroke="#202124" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+}
+
+// ---------- Shell ----------
+let tab='today',fk='all',fs='',grp='day';
+const TABS=[['today','Today','🏠'],['activity','Activity','📋'],['sources','Sources','🏦'],['budgets','Budgets','🎯'],['cats','Categories','🏷️']];
+$('nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}"><span>${t[2]}</span>${t[1]}</button>`).join('');
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;if(tab!=='activity')fs='';render()}};
+let tt;function toast(m){const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),3200)}
+function open(h){$('sheet').innerHTML=h;$('sheet').scrollTop=0;$('sheet').classList.add('show');$('scrim').classList.add('show')}
+function close(){$('sheet').classList.remove('show');$('scrim').classList.remove('show')}
+$('scrim').onclick=close;
+
+const badge=e=>`<span class="chip sm">${INS[instOf(e)].g} ${esc(lab(instOf(e)))}</span>`;
+function txRow(e){
+  const c=catOf(e),k=kindOf(e),a=c?c[2]:e.lines[0][2],cls=k==='exp'?'out':k==='inc'?'in':'',sg=k==='exp'?'−':k==='inc'?'+':'';
+  return `<button class="row" data-e="${e.id}" aria-label="${yen(a)}, ${k==='xfer'?'transfer':esc(N(c[0]))}, ${esc(lab(instOf(e)))}"><div class="glyph">${k==='xfer'?'↔️':CATS[c[0]].icon}</div><div class="t"><b>${esc(e.m==='Transfer'?e.desc:disp(e.m))}</b><span class="sub">${k==='xfer'?'Transfer':esc(N(c[0]))}${e.conf<.8?' · needs a look':''}</span>${badge(e)}</div><span class="amt ${cls}">${sg}${yen(a)}</span></button>`;
+}
+function renderToday(){
+  const s=safe(),mood=s.ts>s.per?'calm':'happy',look=live().filter(e=>e.conf<.8);
+  const msg=mood==='happy'?`Nice. ${yen(s.ts)} spent today, so ${yen(s.per-s.ts)} is still free.`:`A little past today’s allowance. Tomorrow’s number adjusts automatically.`;
+  return `<h1>Today</h1><p class="sub">Sat, 14 Feb</p><div style="height:14px"></div>
+  <div class="card hero"><div style="flex:1"><div class="sub">Safe to spend each day</div><div class="big">${yen(s.per)}</div><div class="sub" style="margin-top:6px">${msg}</div></div>${pip(mood,72)}</div>
+  <button class="link" data-math="1" style="margin:0 4px 12px">Show me the math</button>
+  ${look.length?`<div class="card look"><div style="display:flex;gap:10px;align-items:center">${pip('curious',36)}<b>${look.length} thing${look.length>1?'s':''} need a look</b></div>${look.map(e=>`<div style="margin-top:12px;font-size:14px">${esc(disp(e.m))} · ${yen(catOf(e)[2])}<br><span class="sub">Filed under ${esc(N(catOf(e)[0]))}, paid from ${esc(lab(instOf(e)))}</span><div class="wrap" style="margin-top:8px"><button class="btn" data-ok="${e.id}">Looks right</button><button class="btn ghost" data-e="${e.id}">Change</button></div></div>`).join('')}</div>`:''}
+  <h2>Today’s transactions</h2><div class="card" style="padding:4px 16px">${live().filter(e=>e.day===TODAY).reverse().map(txRow).join('')||'<p class="sub" style="padding:14px 0">Nothing yet today.</p>'}</div>`;
+}
+function renderActivity(){
+  let list=live().filter(e=>(fk==='all'||kindOf(e)===fk)&&(!fs||instOf(e)===fs)).sort((a,b)=>b.day-a.day||b.id-a.id);
+  const key=e=>grp==='day'?(e.day===TODAY?'Today':e.day+' Feb'):grp==='cat'?(kindOf(e)==='xfer'?'Transfers':N(catOf(e)[0])):lab(instOf(e));
+  const keys=[...new Set(list.map(key))];
+  const out=list.filter(e=>kindOf(e)==='exp').reduce((s,e)=>s+catOf(e)[2],0);
+  return `<h1>Activity</h1><div class="wrap" style="margin:14px 0 10px">${[['all','All'],['exp','Spending'],['inc','Income'],['xfer','Transfers']].map(f=>`<button class="chip ${fk===f[0]?'on':''}" data-f="${f[0]}">${f[1]}</button>`).join('')}</div>
+  <select id="fs" aria-label="Filter by source"><option value="">Source: all</option>${Object.keys(INS).map(i=>`<option value="${i}" ${fs===i?'selected':''}>${esc(lab(i))}</option>`).join('')}</select>
+  <div class="seg">${[['day','By day'],['cat','By category'],['src','By source']].map(g=>`<button class="chip ${grp===g[0]?'on':''}" data-g="${g[0]}">${g[1]}</button>`).join('')}</div>
+  ${fs?`<div class="card hero" style="padding:12px 16px"><span>${esc(lab(fs))} this month</span><b style="margin-left:auto">${yen(out)} spent</b></div>`:''}
+  ${keys.map(k=>{const g=list.filter(e=>key(e)===k),t=g.filter(e=>kindOf(e)==='exp').reduce((s,e)=>s+catOf(e)[2],0);
+  return `<div class="sub" style="display:flex;justify-content:space-between;margin:14px 4px 6px"><span>${esc(k)}</span>${t?`<span>${yen(t)}</span>`:''}</div><div class="card" style="padding:4px 16px">${g.map(txRow).join('')}</div>`}).join('')||'<p class="sub">No transactions match.</p>'}`;
+}
+function renderSources(){
+  const a=['chk','sav','wal'].reduce((s,k)=>s+bal(k),0),l=bal('cc'),nw=a-l;
+  const rows=Object.keys(CATS).filter(k=>isLeaf(CATS[k])).concat(Object.keys(LEDGER)).map(k=>{const b=bal(k),d=(b>=0)===(NORMAL[T(k)]==='D');return [k,b&&d?Math.abs(b):0,b&&!d?Math.abs(b):0]}).filter(r=>r[1]||r[2]);
+  const td=rows.reduce((s,r)=>s+r[1],0),tc=rows.reduce((s,r)=>s+r[2],0);
+  return `<h1>Sources</h1><div class="card" style="margin-top:14px"><div class="sub">Net worth</div><div class="big">${yen(nw)}</div>
+  <div class="split"><div style="flex:${a};background:var(--blue)"></div><div style="flex:${l};background:var(--red)"></div></div><div class="sub" style="display:flex;justify-content:space-between"><span>Assets ${yen(a)}</span><span>Debts ${yen(l)}</span></div></div>
+  ${Object.keys(INS).map(i=>{const n=INS[i],ls=live().flatMap(e=>e.lines.filter(x=>x[3]===i)),inn=ls.filter(x=>x[1]==='D').reduce((s,x)=>s+x[2],0),o=ls.filter(x=>x[1]==='C').reduce((s,x)=>s+x[2],0);
+  return `<button class="card row" style="display:block;border:0" data-src="${i}"><div style="display:flex;gap:12px;align-items:center"><div class="glyph">${n.g}</div><div style="flex:1"><b>${esc(n.name)}</b><div class="sub">${esc(lab(i))} · ${n.kind==='manual'?'manual':'synced '+n.sync}</div></div><b>${yen(balI(i))}</b></div><div class="sub" style="margin-top:10px">This month: in ${yen(inn)} · out ${yen(o)} · ${new Set(ls.map(x=>x)).size} postings</div></button>`}).join('')}
+  <h2>For the curious</h2><div class="card"><div style="display:flex;justify-content:space-between"><b>Trial balance</b><span class="ok">${td===tc?'✓ Balanced':'Out of balance'}</span></div>
+  <table style="margin-top:8px"><tr><th>Account</th><th>Debit</th><th>Credit</th></tr>${rows.map(r=>`<tr><td>${esc(N(r[0]))}</td><td>${r[1]?yen(r[1]):''}</td><td>${r[2]?yen(r[2]):''}</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${yen(td)}</b></td><td><b>${yen(tc)}</b></td></tr></table></div>`;
+}
+function renderBudgets(){
+  const s=safe(),ls=Object.values(CATS).filter(c=>c.type==='exp'&&!c.arch&&c.limit>0);
+  return `<h1>Budgets</h1><div class="card hero" style="margin-top:14px"><div style="flex:1"><div class="sub">Free until 1 Mar, after upcoming bills</div><div style="font-size:28px;font-weight:700">${yen(s.free)}</div></div>${pip('happy',56)}</div>
+  ${ls.map(c=>{const sp=bal(c.id),lim=c.limit*M,cm=COMMITTED.filter(x=>x[1]===c.id).reduce((t,x)=>t+x[2]*M,0);
+  return `<button class="card row" style="display:block;border:0" data-bud="${c.id}"><div style="display:flex;justify-content:space-between"><b>${c.icon} ${esc(c.name)}</b><span class="sub">${yen(lim-sp-cm)} left</span></div><div class="bar"><i style="width:${Math.min(100,sp/lim*100)}%"></i></div><div class="sub" style="margin-top:6px">Spent ${yen(sp)}${cm?` · Committed ${yen(cm)}`:''} · of ${yen(lim)} · tap for source split</div></button>`}).join('')}
+  <h2>Coming up</h2><div class="card">${COMMITTED.map(c=>`<div style="display:flex;justify-content:space-between"><span>${c[0]} · ${c[3]} Feb</span><b>${yen(c[2]*M)}</b></div>`).join('')}</div>`;
+}
+let ct='exp';
+function renderCats(){
+  const all=Object.values(CATS).filter(c=>c.type===ct),tops=all.filter(c=>!c.parent&&!c.arch);
+  const row=(c,kid,tot)=>`<button class="row ${kid?'kid':''}" data-cat="${c.id}"><div class="glyph">${c.icon}</div><div class="t"><b>${esc(c.name)}</b><span class="sub">${c.sys?'System · can’t be archived':c.limit?'Limit '+yen(c.limit*M):''}</span></div><span class="amt">${yen(tot)}</span></button>`;
+  const kids=p=>all.filter(c=>c.parent===p.id&&!c.arch);
+  return `<div style="display:flex;justify-content:space-between;align-items:center"><h1>Categories</h1><button class="btn" data-new="1">+ New</button></div>
+  <div class="seg" style="margin-top:14px">${[['exp','Expense'],['inc','Income']].map(t=>`<button class="chip ${ct===t[0]?'on':''}" data-ct="${t[0]}">${t[1]}</button>`).join('')}</div>
+  <div class="card" style="padding:4px 16px">${tops.map(p=>{const k=kids(p);return row(p,0,k.length?k.reduce((s,c)=>s+bal(c.id),0):bal(p.id))+k.map(c=>row(c,1,bal(c.id))).join('')}).join('')}</div>
+  ${all.some(c=>c.arch)?`<h2>Archived</h2><div class="card" style="padding:4px 16px;opacity:.75">${all.filter(c=>c.arch).map(c=>row(c,0,bal(c.id))).join('')}</div>`:''}
+  <p class="sub">Parents group their children. Only the lowest level receives postings.</p>`;
+}
+function render(){
+  $('main').innerHTML={today:renderToday,activity:renderActivity,sources:renderSources,budgets:renderBudgets,cats:renderCats}[tab]();
+  [...$('nav').children].forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  const s=$('fs');if(s)s.onchange=()=>{fs=s.value;render()};
+}
+$('main').onclick=ev=>{
+  const t=ev.target,d=t.dataset;
+  if(d.f){fk=d.f;return render()}if(d.g){grp=d.g;return render()}if(d.ct){ct=d.ct;return render()}
+  if(d.ok){live().find(e=>e.id==d.ok).conf=1;toast('Confirmed. Pennywise will remember.');return render()}
+  if(d.math)return mathSheet();if(d.new)return catSheet(null);
+  const r=t.closest('[data-e],[data-src],[data-bud],[data-cat]');if(!r)return;
+  if(r.dataset.e)detail(+r.dataset.e);else if(r.dataset.src){fs=r.dataset.src;tab='activity';fk='all';render()}
+  else if(r.dataset.bud)budSheet(r.dataset.bud);else catSheet(r.dataset.cat);
+};
+
+// ---------- Sheets ----------
+function mathSheet(){const s=safe();
+  open(`<h1 style="font-size:20px">How we got ${yen(s.per)}</h1><table style="margin:12px 0"><tr><td>Budget remaining (all limits)</td><td>${yen(s.rem)}</td></tr><tr><td>Minus committed bills ahead</td><td>−${yen(s.comm)}</td></tr><tr><td>Divided by days left (incl. today)</td><td>÷ ${s.left}</td></tr><tr><td><b>Safe to spend per day</b></td><td><b>${yen(s.per)}</b></td></tr></table><button class="btn" onclick="close()">Done</button>`)}
+function budSheet(id){
+  const c=CATS[id],es=live().filter(e=>kindOf(e)==='exp'&&catOf(e)[0]===id),tot=es.reduce((s,e)=>s+catOf(e)[2],0);
+  const by={};es.forEach(e=>by[instOf(e)]=(by[instOf(e)]||0)+catOf(e)[2]);
+  open(`<h1 style="font-size:20px">${c.icon} ${esc(c.name)} by source</h1><p class="sub">${yen(tot)} this month</p>${Object.keys(by).map(i=>`<div style="margin-top:14px"><div style="display:flex;justify-content:space-between"><span>${INS[i].g} ${esc(lab(i))}</span><b>${yen(by[i])} · ${Math.round(by[i]/tot*100)}%</b></div><div class="bar"><i style="width:${by[i]/tot*100}%"></i></div></div>`).join('')||'<p class="sub">No spending yet.</p>'}<button class="btn ghost" style="margin-top:18px" onclick="close()">Close</button>`);
+}
+function detail(id,pick){
+  const e=E.find(x=>x.id===id),c=catOf(e),k=kindOf(e),a=c?c[2]:e.lines[0][2],ii=instOf(e);
+  const why=e.conf>=.9?`You’ve filed ${esc(disp(e.m))} here before, so it’s sorted automatically.`:`Best guess from the merchant name (${Math.round(e.conf*100)}% sure). Pick another category to teach Pennywise.`;
+  const chain=E.filter(x=>x.link===e.id||x.id===e.link);
+  open(`<div style="display:flex;justify-content:space-between;align-items:start"><div><div class="sub">${esc(disp(e.m))}</div><div class="big ${k==='exp'?'out':k==='inc'?'in':''}" style="font-size:34px">${k==='exp'?'−':k==='inc'?'+':''}${yen(a)}</div></div><span class="chip sm">${e.src==='sms'?'from a notification':e.src==='manual'?'you added this':'from your bank'}</span></div>
+  <h2>Paid from</h2><div style="display:flex;justify-content:space-between;align-items:center"><b>${INS[ii].g} ${esc(INS[ii].name)} <span class="sub">${esc(lab(ii))}</span></b><button class="link" data-chg="1">Change</button></div>
+  ${pick?`<div class="wrap" style="margin-top:10px">${Object.keys(INS).filter(i=>k==='inc'?T(INS[i].acc)==='asset':true).map(i=>`<button class="chip ${i===ii?'on':''}" data-ins="${i}">${INS[i].g} ${esc(lab(i))}</button>`).join('')}</div>`:''}
+  ${k!=='xfer'?`<h2>Category</h2><p class="sub">${why}</p><div class="wrap" style="margin-top:10px">${leaves(k).map(x=>`<button class="chip ${c[0]===x.id?'on':''}" data-cat="${x.id}">${x.icon} ${esc(x.name)}</button>`).join('')}</div>`:''}
+  <h2>The postings behind it</h2><table><tr><th>Account</th><th>Debit</th><th>Credit</th></tr>${e.lines.map(l=>`<tr><td>${esc(N(l[0]))}${l[3]?` <span class="sub">${esc(lab(l[3]))}</span>`:''}</td><td>${l[1]==='D'?yen(l[2]):''}</td><td>${l[1]==='C'?yen(l[2]):''}</td></tr>`).join('')}</table>
+  <p class="ok" style="margin:10px 0">✓ Debits equal credits</p>${chain.length?`<p class="sub">History: ${chain.map(x=>`#${x.id} ${x.kind==='reversal'?'reversal':'replacement'}`).join(', ')}</p>`:''}
+  <button class="btn ghost" style="margin-top:14px" onclick="close()">Close</button>`);
+  $('sheet').onclick=ev=>{const d=ev.target.closest('button')?.dataset||{};
+    if(d.chg)return detail(id,true);
+    if(d.cat&&d.cat!==c[0]){const same=live().filter(x=>x.m===e.m&&kindOf(x)===k&&catOf(x)[0]!==d.cat);same.forEach(x=>reissue(x,l=>l[0]===catOf(x)[0]?[d.cat,l[1],l[2],l[3]]:l));rules[e.m]=d.cat;close();toast(`Moved to ${CATS[d.cat].name}. ${same.length>1?`Updated ${same.length} past matches and saved a rule.`:'Rule saved for next time.'}`);render()}
+    if(d.ins&&d.ins!==ii){reissue(e,l=>l[3]===ii?[INS[d.ins].acc,l[1],l[2],d.ins]:l);rules[e.m+'|'+d.ins]=1;close();toast(`Re-pointed to ${lab(d.ins)}. Future matches will self-correct.`);render()}};
+}
+const ICONS=['🏷️','🍽️','☕','🛒','🏠','🚇','🎟️','🏺','👕','🐶','💊','✈️','🎁','💵'];
+function makeCat(name,type,parent,icon,limit){
+  name=name.trim();if(!name)return{err:'Give the category a name.'};if(name.length>40)return{err:'Keep the name under 40 characters.'};
+  if(Object.values(CATS).some(c=>c.type===type&&c.name.toLowerCase()===name.toLowerCase()))return{err:`You already have ‘${name}’.`};
+  const id='c'+(++cseq);addCat(id,name,type,parent||null,icon||(parent?CATS[parent].icon:type==='exp'?'🏷️':'💵'),limit);return{id};
+}
+function catSheet(id,draft){
+  const c=id?CATS[id]:null,ed=draft||{type:c?c.type:'exp',name:c?c.name:'',parent:c?c.parent||'':'',icon:c?c.icon:'',limit:c?c.limit||'':''};
+  const parents=Object.values(CATS).filter(p=>p.type===ed.type&&!p.parent&&!p.arch&&(!isLeaf(p)||used(p.id)===0));
+  const hasKids=c&&!isLeaf(c);
+  open(`<h1 style="font-size:20px">${c?'Edit category':'New category'}</h1>
+  ${c?`<p class="sub" style="margin:6px 0 14px">${ed.type==='exp'?'Expense':'Income'} · type is locked</p>`:`<div class="seg" style="margin-top:14px">${[['exp','Expense'],['inc','Income']].map(t=>`<button class="chip ${ed.type===t[0]?'on':''}" data-ty="${t[0]}">${t[1]}</button>`).join('')}</div>`}
+  <input id="cn" placeholder="Name, e.g. Ceramics" maxlength="40" value="${esc(ed.name)}" aria-label="Name">
+  ${c?'':`<select id="cp" aria-label="Parent"><option value="">No parent</option>${parents.map(p=>`<option value="${p.id}" ${ed.parent===p.id?'selected':''}>${p.icon} ${esc(p.name)}</option>`).join('')}</select>`}
+  <div class="wrap" style="margin-bottom:12px" id="ics">${ICONS.map(i=>`<button class="chip ${(ed.icon||'')===i?'on':''}" data-ic="${i}">${i}</button>`).join('')}</div>
+  ${ed.type==='exp'&&!hasKids?`<input id="cl" type="number" min="0" placeholder="Monthly limit (optional)" value="${ed.limit}" aria-label="Monthly limit">`:''}
+  <button class="btn" id="cs" style="width:100%;padding:14px">${c?'Save changes':'Create category'}</button>
+  ${c&&!hasKids?`<h2>Tidy up</h2><div class="wrap" style="margin-bottom:10px"><select id="mg" style="flex:1;margin:0" aria-label="Merge into"><option value="">Merge into…</option>${leaves(c.type).filter(x=>x.id!==id).map(x=>`<option value="${x.id}">${x.icon} ${esc(x.name)}</option>`).join('')}</select><button class="btn ghost" id="mgb">Merge</button></div>
+  <button class="btn ghost" id="arc" style="width:100%" ${c.sys?'disabled':''}>${c.sys?'Other can’t be archived':used(id)?'Archive (keeps history)':'Delete (no postings yet)'}</button><p class="sub" style="margin-top:8px">${used(id)} postings use this category.</p>`:''}`);
+  let icon=ed.icon;
+  const read=()=>({type:ed.type,name:$('cn').value,parent:$('cp')?$('cp').value:ed.parent,icon,limit:$('cl')?$('cl').value:''});
+  $('sheet').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.ty){const r=read();r.type=d.ty;r.parent='';return catSheet(null,r)}
+    if(d.ic){icon=d.ic;[...$('ics').children].forEach(x=>x.classList.toggle('on',x===b));return}
+    if(b.id==='cs'){const r=read(),lim=Math.max(0,parseFloat(r.limit)||0);
+      if(c){const dup=Object.values(CATS).some(x=>x.id!==id&&x.type===c.type&&x.name.toLowerCase()===r.name.trim().toLowerCase());
+        if(!r.name.trim()||dup)return toast(dup?`You already have ‘${r.name.trim()}’.`:'Give the category a name.');
+        c.name=r.name.trim();if(r.icon)c.icon=r.icon;if(!hasKids)c.limit=lim;close();toast('Saved. History keeps its category, so past transactions show the new name.');return render()}
+      const m=makeCat(r.name,r.type,r.parent,r.icon,lim);if(m.err)return toast(m.err);
+      close();ct=r.type;toast(`Created ‘${CATS[m.id].name}’${r.parent?' under '+CATS[r.parent].name:''}. It’s ready in the entry chips.`);return render()}
+    if(b.id==='mgb'){const t=$('mg').value;if(!t)return toast('Pick a category to merge into.');
+      const n=live().filter(e=>e.lines.some(l=>l[0]===id));n.forEach(e=>reissue(e,l=>l[0]===id?[t,l[1],l[2],l[3]]:l));c.arch=true;
+      close();toast(`Merged ${n.length} postings into ${CATS[t].name}. ${c.name} is archived.`);return render()}
+    if(b.id==='arc'){if(used(id)){c.arch=true;toast(`Archived ${c.name}. It stays in past reports.`)}else{delete CATS[id];toast('Deleted.')}close();render()}
+  };
+}
+
+// Add transaction (with inline category creation)
+let at='exp',asel=null,aq='';
+function addSheet(){
+  const insOpts=Object.keys(INS).filter(i=>at==='inc'?T(INS[i].acc)==='asset':true).map(i=>`<option value="${i}">${esc(lab(i))}</option>`).join('');
+  open(`<div class="seg">${[['exp','Expense'],['inc','Income'],['xfer','Transfer']].map(t=>`<button class="chip ${at===t[0]?'on':''}" data-type="${t[0]}">${t[1]}</button>`).join('')}</div>
+  <div class="sub">Amount (¥)</div><input class="amount" id="amt" type="number" inputmode="decimal" placeholder="0" min="0">
+  ${at==='xfer'?`<div class="sub" style="margin-bottom:6px">From</div><select id="from">${insOpts}</select><div class="sub" style="margin-bottom:6px">To</div><select id="to">${insOpts}</select>`:
+  `<input id="cq" placeholder="Search or create a category" aria-label="Category" autocomplete="off"><div class="wrap" id="cats" style="margin-bottom:14px"></div><div class="sub" style="margin-bottom:6px">${at==='inc'?'Paid into':'Paid from'}</div><select id="acct">${insOpts}</select>`}
+  <input id="mer" placeholder="Merchant (optional)"><button class="btn" id="save" style="width:100%;padding:14px">Add ${at==='exp'?'expense':at==='inc'?'income':'transfer'}</button>`);
+  if(at==='xfer'){const to=$('to');if(to.options.length>1)to.selectedIndex=1}
+  const paint=()=>{const el=$('cats');if(!el)return;const q=aq.trim().toLowerCase();
+    const l=leaves(at).filter(c=>c.name.toLowerCase().includes(q)).sort((a,b)=>used(b.id)-used(a.id)).slice(0,7);
+    if(!asel||!CATS[asel]||CATS[asel].type!==at)asel=l[0]?.id||null;
+    el.innerHTML=l.map(c=>`<button class="chip ${asel===c.id?'on':''}" data-c="${c.id}">${c.icon} ${esc(c.name)}</button>`).join('')+
+    (q&&!Object.values(CATS).some(c=>c.type===at&&c.name.toLowerCase()===q)?`<button class="chip" data-mk="1" style="border:1px dashed var(--blue);color:var(--blue)">+ Create ‘${esc(aq.trim())}’</button>`:'')};
+  aq='';paint();if($('cq'))$('cq').oninput=e=>{aq=e.target.value;paint()};
+  $('sheet').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.type){at=d.type;asel=null;return addSheet()}
+    if(d.c){asel=d.c;return paint()}
+    if(d.mk){const m=makeCat(aq,at,null);if(m.err)return toast(m.err);asel=m.id;const nm=CATS[m.id].name;$('cq').value='';aq='';paint();return toast(`Created ‘${nm}’ and selected it.`)}
+    if(b.id==='save'){
+      const v=Math.round(parseFloat($('amt').value)*M);if(!(v>0))return toast('Enter an amount first.');
+      const mer=$('mer').value.trim();
+      if(at==='xfer'){const f=$('from').value,t=$('to').value;if(f===t)return toast('Pick two different sources.');
+        post(mer||'Transfer','Transfer',TODAY,[[INS[t].acc,'D',v,t],[INS[f].acc,'C',v,f]],{src:'manual'});toast('Moved. Net worth is unchanged.')}
+      else{if(!asel)return toast('Pick or create a category.');const i=$('acct').value,nm=mer||CATS[asel].name;
+        post(nm,nm,TODAY,at==='exp'?[[asel,'D',v],[INS[i].acc,'C',v,i]]:[[INS[i].acc,'D',v,i],[asel,'C',v]],{src:'manual'});toast('Added. Both sides of the ledger updated.')}
+      close();render()}};
+}
+$('fab').onclick=()=>{asel=null;addSheet()};
+render();
+</script>
+</body>
+</html>
